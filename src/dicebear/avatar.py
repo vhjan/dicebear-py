@@ -1,465 +1,235 @@
-# MIT License
-#
-# Copyright (c) 2026 vhjan (on GitHub)
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+"""The :class:`Avatar`: a style, a seed and options, rendered locally."""
 
-import functools
-import io
-import itertools
+from __future__ import annotations
+
+import copy
 import os
-import pathlib
-from ast import literal_eval
-from random import choices
-from string import ascii_lowercase, digits
-from typing import Union
-from urllib.parse import quote
+import random
+import secrets
+import tempfile
+import webbrowser
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import Enum
+from functools import cached_property
+from pathlib import Path
+from typing import Any, Union
 
-import requests as r
+from . import _raster, styles
+from ._core import Rendered, render
+from ._core.text import data_uri
+from ._core.validate import validate_options
+from ._naming import to_camel
+from .definition import StyleDefinition
+from .errors import ErrorDetail, OptionsValidationError
+from .options import GLOBAL_KEYS, Options, snake_path
+from .styles import CustomStyle, Style
 
-from .errors import *
-from .models import *
-from .models import _FindPil, _pilcheck, _stats_increase, X, TIMEOUT
+__all__ = ["Avatar", "Format", "StyleLike"]
 
-__all__ = ("DAvatar",)
-__filename__ = "avatar.py"
+StyleLike = Union[Style, type[Style], CustomStyle, StyleDefinition]
+"""A style instance, a style class (all defaults), a :class:`CustomStyle` or a bare :class:`StyleDefinition`."""
 
-try:
-    from PIL import Image as Im
-except Exception:
-
-    class Im:
-        class Image:
-            def show(self, _):
-                pass
-
-    _FindPil.found = False
-
-Y = X + "/{}/svg?seed={}&"
+_DEFAULT_RASTER_SIZE = 256
 
 
-class DAvatar:
+class Format(str, Enum):
+    """Output formats. ``"jpg"`` is accepted as an alias of ``JPEG``."""
+
+    SVG = "svg"
+    PNG = "png"
+    JPEG = "jpeg"
+    WEBP = "webp"
+
+    @classmethod
+    def _missing_(cls, value: object) -> Format | None:
+        if isinstance(value, str):
+            name = value.lower().lstrip(".")
+            name = "jpeg" if name == "jpg" else name
+            for member in cls:
+                if member.value == name:
+                    return member
+        return None
+
+    def __str__(self) -> str:
+        return self.value
+
+
+@dataclass(frozen=True, init=False)
+class Avatar:
+    """An avatar, rendered locally and deterministically: the same input always gives the same image.
+
+    >>> from dicebear import Avatar, Options, styles
+    >>> avatar = Avatar(styles.Adventurer(hair_variant="long01"), seed="Jane", options=Options(size=128))
+    >>> avatar.svg            # the SVG markup
+    >>> avatar.save("jane.png")
     """
-    Base class for the avatar generator.
-    """
 
-    default_options: dict = default_options
-    all_options: list = options
+    style: Style | CustomStyle
+    seed: str
+    options: Options
 
-    def __init__(
-        self,
-        style: Union[str, DStyle] = None,
-        seed: str = None,
-        *,
-        options: DOptions = None,
-        custom: dict = None,
-        save_to_cache: bool = True,
-    ) -> None:
-        """
-        Create a new avatar object.
+    def __init__(self, style: StyleLike, seed: str = "", options: Options | Mapping[str, Any] | None = None) -> None:
+        if isinstance(style, type) and issubclass(style, Style):
+            style = style()
+        elif isinstance(style, StyleDefinition):
+            style = CustomStyle(style)
+        elif not isinstance(style, (Style, CustomStyle)):
+            raise TypeError(f"style must be a style class, style, CustomStyle or StyleDefinition, not {style!r}")
 
-        :param style: class `dicebear.models.DStyle` :: the style of avatar you want to create; check the whole list at https://github.com/vhjan/dicebear-py#styles
-        :type style: dicebear.models.DStyle
-        :param seed: class `str` :: the seed for the avatar; the avatar will be edited according to the seed
-        :type seed: str
-        :param options: class `DOptions` :: the options for the avatar; check the whole list at https://github.com/vhjan/dicebear-py#base-options
-        :type options: dicebear.models.DOptions
-        :param custom: `class: dict` :: customisations for the specified avatar style; see all specific options at https://github.com/vhjan/dicebear-py#specific-style-options
-        :type custom: dict
-        :param save_to_cache: `class: bool` :: whether to cache the avatar for quicker future access or manipulation, as well as reducing the amount of API calls
-        :type custom: bool
-        """
-        if style is None:
-            style = DStyle.random()
-        if style not in styles:
-            raise Error(
-                "Invalid Style",
-                f'"{style}" is not a valid style! Use `DStyle.list` to see all available styles',
-            )
-        if seed is None:
-            seed = "".join(choices(ascii_lowercase + digits, k=20))
         if options is None:
-            options = DOptions.empty
-        if custom is None:
-            custom = {}
-        self.__style: DStyle = style
-        self.__seed: str = seed
-        self.__options: DOptions = options
-        self.__specific: dict = custom
-        self.__url_svg: str
-        self.__cache: bool = save_to_cache
-        self.__update()
-        _stats_increase(__filename__, self.__class__.__name__, ".__init__()")
+            options = Options()
+        elif isinstance(options, Mapping):
+            options = Options.from_dict(options)
+        elif not isinstance(options, Options):
+            raise TypeError(f"options must be Options or a mapping, not {options!r}")
 
-    @property
-    def style(self) -> DStyle:
-        """
-        :return: the style of the avatar
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".style")
-        return self.__style
+        object.__setattr__(self, "style", style)
+        object.__setattr__(self, "seed", seed)
+        object.__setattr__(self, "options", options)
+        object.__setattr__(self, "_raw", self._validated())
 
-    @property
-    def seed(self) -> str:
-        """
-        :return: the seed of the avatar
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".seed")
-        return self.__seed
-
-    @property
-    def options(self) -> DOptions:
-        """
-        :return: the options of the avatar
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".options")
-        _option_list = {}
-        for key in self.__options:
-            if self.__options[key] != default_options[key]:
-                _option_list.update({key: self.__options[key]})
-        return DOptions.from_dict(_option_list)
-
-    @property
-    def customisations(self) -> dict:
-        """
-        :return: the customisations of the avatar
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".customisations")
-        return self.__specific
-
-    customizations = customs = customisations
-
-    def _get_url_for_format(self, fmt: str) -> str:
-        _stats_increase(__filename__, self.__class__.__name__, f".url_{fmt}")
-        return self.__url_svg.replace("/svg?", f"/{fmt}?")
-
-    @property
-    def url_svg(self) -> str:
-        """
-        :return: url to svg avatar
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".url_svg")
-        return self.__url_svg
-
-    @property
-    def url_webp(self) -> str:
-        """
-        :return: url to webp avatar
-        """
-        return self._get_url_for_format("webp")
-
-    @property
-    def url_avif(self) -> str:
-        """
-        :return: url to avif avatar
-        """
-        return self._get_url_for_format("avif")
-
-    @property
-    def url_png(self) -> str:
-        """
-        :return: url to png avatar
-        """
-        return self._get_url_for_format("png")
-
-    @property
-    def url_jpg(self) -> str:
-        """
-        :return: url to jpg avatar
-        """
-        return self._get_url_for_format("jpg")
-
-    @property
-    def url_jpeg(self) -> str:
-        """
-        :return: url to jpeg avatar
-        """
-        return self._get_url_for_format("jpeg")
-
-    @property
-    def url_json(self) -> str:
-        """
-        :return: url to json data of avatar
-        """
-        return self._get_url_for_format("json")
-
-    @property
-    def schema(self) -> dict:
-        """
-        :return: dict object containing the schema of the avatar style
-        """
-        return _get_request(X + f"/{self.style}/schema.json").json()
-
-    def text(self, format: DFormat = DFormat.svg) -> str:
-        """
-        :param format: class `dicebear.models.DFormat` :: which format to use
-        :return: returns the avatar's request's full text/file in str format
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".text()")
+    def _validated(self) -> dict[str, Any]:
+        raw = {"seed": self.seed, **self.options.to_dict(), **self.style.to_dict()}
         try:
-            req = _get_request(self.__url_svg.replace("/svg?", f"/{format}?"))
-            # req = r.get(regex.sub(r"/(svg|webp|avif|png|jpg|jpeg|json)\?", f"/{format}?", self.__url_svg))
-            self.__check_link_error(req.text)
-            return req.text
-        except r.RequestException as e:
-            raise HTTPError({"statusCode": 500, "error": "Network Error", "message": str(e)})
+            return validate_options(raw)
+        except OptionsValidationError as error:
+            raise OptionsValidationError(snake_path(detail) for detail in error.errors) from None
 
-    def bytes(self, format: DFormat = DFormat.png) -> io.BytesIO:
-        """
-        :param format: class `dicebear.models.DFormat` :: which format to use
-        :return: returns the bytes of the avatar in `io.BytesIO` format
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".bytes()")
-        try:
-            req = _get_request(self.__url_svg.replace("/svg?", f"/{format}?"))
-            # req = r.get(regex.sub(r"/(svg|webp|avif|png|jpg|jpeg|json)\?", f"/{format}?", self.__url_svg))
-            self.__check_link_error(req.text)
-            return io.BytesIO(req.content)
-        except r.RequestException as e:
-            raise HTTPError({"statusCode": 500, "error": "Network Error", "message": str(e)})
+    @property
+    def definition(self) -> StyleDefinition:
+        return self.style.definition()
 
-    def __repr__(self):
-        return f'DAvatar(style=DStyle.{self.style}, seed="{self.seed}", *, options={self.options}, custom={self.customizations})'
+    @cached_property
+    def _rendered(self) -> Rendered:
+        raw: dict[str, Any] = object.__getattribute__(self, "_raw")
+        return render(self.definition.model, raw)
 
-    def __str__(self):
-        return self.__url_svg
+    @property
+    def svg(self) -> str:
+        """The SVG markup."""
+        return self._rendered.svg
 
-    def __eq__(self, other):
-        if isinstance(other, DAvatar):
-            return self.__url_svg == other.__url_svg
-        return self.__url_svg == other
+    def __str__(self) -> str:
+        return self.svg
 
-    def __ne__(self, other):
-        if isinstance(other, DAvatar):
-            return self.__url_svg != other.__url_svg
-        return self.__url_svg != other
+    def _repr_svg_(self) -> str:
+        """Lets Jupyter notebooks display the avatar."""
+        return self.svg
 
-    def __dict__(self):
+    def to_data_uri(self) -> str:
+        """``data:image/svg+xml`` URI, ready for an ``<img src>`` or CSS ``url()``."""
+        return data_uri(self.svg)
+
+    def to_json(self) -> dict[str, Any]:
+        """``{"svg": ..., "options": ...}`` with every value the seed picked (DiceBear's format)."""
+        rendered = self._rendered
+        return {"svg": rendered.svg, "options": copy.deepcopy(rendered.resolved)}
+
+    def to_dict(self) -> dict[str, Any]:
+        """``{"style", "seed", "options"}`` with DiceBear option names; :meth:`from_dict` rebuilds the avatar."""
         return {
-            "style": self.style,
+            "style": self.definition.name,
             "seed": self.seed,
-            "options": self.options,
-            "custom": self.customisations,
+            "options": {**self.options.to_dict(), **self.style.to_dict()},
         }
 
-    def __contains__(self, key: str):
-        """
-        Returns `True` if the specified key is found in either DAvatar.options.keys() or DAvatar.customisations.keys(), else returns `False`
-        """
-        return key in self.options.keys() or key in self.customisations.keys()
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any], *, style: StyleDefinition | type[Style] | None = None) -> Avatar:
+        """Rebuilds an avatar from :meth:`to_dict` output, JSON or form data.
 
-    @staticmethod
-    def __check_link_error(text: str) -> None:
+        ``data["style"]`` names a built-in style; pass ``style=`` for your own
+        (a :class:`StyleDefinition` or a generated class). ``data["options"]``
+        is one flat mapping; global and style options are told apart by name,
+        in snake_case or camelCase.
         """
-        :param text: requests.Response.text
-        """
+        if not isinstance(data, Mapping):
+            raise TypeError(f"data must be a mapping, not {type(data).__name__}")
+
+        flat = {to_camel(key): value for key, value in dict(data.get("options") or {}).items()}
+        seed = data.get("seed", flat.pop("seed", ""))
+        global_options = {key: value for key, value in flat.items() if key in GLOBAL_KEYS}
+        style_options = {key: value for key, value in flat.items() if key not in GLOBAL_KEYS}
+
+        if style is None:
+            style = styles.get(data.get("style", ""))
+
+        built: Style | CustomStyle | None = None
+        options: Options | None = None
+        issues: list[ErrorDetail] = []
         try:
-            status = literal_eval(text)
-        except (ValueError, SyntaxError):
-            status = ""
-        if isinstance(status, dict) and "statusCode" in status:
-            raise HTTPError(status)
-
-    def __update(self) -> None:
-        _options, _specoptions = [], []
-
-        def param(p: str, plist: dict):
-            return f"{quote(p)}={str(plist[p]).replace('False', 'false').replace('True', 'true')}"
-
-        for item in self.__options:
-            if item in all_options and self.__options[item] != default_options[item]:
-                _options.append(param(item, self.__options))
-        for item in self.__specific:
-            _specoptions.append(param(item, self.__specific))
-
-        _link = f"{Y}{'&'.join(itertools.chain(_options, _specoptions))}"
-        _link = _link.format(quote(str(self.__style)), quote(self.__seed))
+            built = (
+                CustomStyle.from_dict(style, style_options)
+                if isinstance(style, StyleDefinition)
+                else (style.from_dict(style_options))
+            )
+        except OptionsValidationError as error:
+            issues.extend(error.errors)
         try:
-            req = _get_request(_link, to_cache=self.__cache)
-            self.__check_link_error(req.text)
-            self.__url_svg = req.url
-        except r.RequestException as e:
-            raise HTTPError({"statusCode": 500, "error": "Network Error", "message": str(e)})
+            options = Options.from_dict(global_options)
+        except OptionsValidationError as error:
+            issues.extend(error.errors)
+        if issues or built is None or options is None:
+            raise OptionsValidationError(sorted(issues, key=lambda detail: detail.path))
 
-    @staticmethod
-    def __uniquify(path) -> str:
-        filename, extension = os.path.splitext(path)
-        counter = 0
-        while os.path.exists(path):
-            counter += 1
-            path = filename + "(" + str(counter) + ")" + extension
-        return path
+        return cls(built, seed, options)
 
-    def edit(
-        self,
-        *,
-        style: DStyle = None,
-        seed: str = None,
-        extra_options: DOptions = None,
-        blank_options: DOptions = None,
-    ) -> str:
+    @classmethod
+    def random(cls, style: StyleLike | None = None, *, options: Options | Mapping[str, Any] | None = None) -> Avatar:
+        """An avatar with a random seed, and a random built-in style unless ``style`` is given."""
+        chosen = style if style is not None else random.choice(styles.ALL)
+        return cls(chosen, secrets.token_urlsafe(12), options)
+
+    # -- files and images --------------------------------------------------------------------------
+
+    def _raster_size(self, size: int | None) -> int:
+        return size or self.options.size or _DEFAULT_RASTER_SIZE
+
+    # ``format`` mirrors Pillow's ``Image.save(fp, format=...)``.
+    def to_bytes(
+        self, format: Format | str = Format.SVG, *, size: int | None = None  # pylint: disable=redefined-builtin
+    ) -> bytes:
+        """The image in ``format``; raster formats are ``size`` pixels wide (default ``options.size`` or 256).
+
+        PNG, JPEG and WebP need ``pip install "dicebear[all]"``.
         """
-        Edit an already existing avatar.
-
-        :param style: class `DStyle` :: edit the avatar's style (style of drawing)
-        :type style: dicebear.models.DStyle
-        :param seed: class `str` :: edit the avatar's seed (string to determine its looks)
-        :type seed: str
-        :param extra_options: class `DOptions` :: edit the avatar's options (old options stay, these get added) -- cannot be used at the same time with `blank_options` !
-        :type extra_options: dicebear.models.DOptions
-        :param blank_options: class `DOptions` :: reset old options and set these options as new ones (new options) -- cannot be used at the same with `extra_options` !
-        :type blank_options: dicebear.models.DOptions
-        :return: class `str` :: returns the link to the avatar url (svg)
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".edit()")
-        if style:
-            self.__style = style
-        if seed:
-            self.__seed = seed
-        if extra_options:
-            self.__options.update(extra_options)
-        elif blank_options:
-            self.__options = blank_options
-        self.__update()
-        return self.__url_svg
-
-    def customise(self, *, extra_options: dict = None, blank_options: dict = None) -> str:
-        """
-        Customise the specific options for an already existing avatar.
-
-        :param extra_options: class `DOptions` :: edit the avatar's specific options (old options stay, these get added) -- cannot be used at the same time with `blank_options` !
-        :type extra_options: dicebear.models.DOptions
-        :param blank_options: class `DOptions` :: reset old specific options and set these options as new ones (new options) -- cannot be used at the same with `extra_options` !
-        :type blank_options: dicebear.models.DOptions
-        :return: class `str` :: returns the link to the avatar url (svg)
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".customise()")
-        if extra_options:
-            self.__specific.update(extra_options)
-        elif blank_options:
-            self.__specific = blank_options
-        self.__update()
-        return self.__url_svg
-
-    customize: callable = customise
+        image_format = Format(format)
+        if image_format is Format.SVG:
+            return self.svg.encode("utf-8")
+        return _raster.encode(self.svg, self._raster_size(size), image_format.value)
 
     def save(
         self,
+        path: str | os.PathLike[str],
+        format: Format | str | None = None,  # pylint: disable=redefined-builtin
         *,
-        location: Union[pathlib.Path, str] = None,
-        file_name: str = "dicebear_avatar",
-        file_format: DFormat = DFormat.svg,
-        overwrite: bool = False,
-        open_after_save: bool = False,
-    ) -> str:
+        size: int | None = None,
+    ) -> Path:
+        """Writes the image and returns its path. The format follows the file extension unless given.
+
+        Without an extension (and without ``format``) an SVG is written and ``.svg`` appended.
         """
-        Save the avatar to your device.
+        target = Path(path)
+        if format is None:
+            if not target.suffix:
+                target = target.with_suffix(".svg")
+            try:
+                format = Format(target.suffix)
+            except ValueError:
+                raise ValueError(
+                    f"unknown image extension {target.suffix!r}; pass format= (svg, png, jpeg or webp)"
+                ) from None
+        target.write_bytes(self.to_bytes(format, size=size))
+        return target
 
-        :param location: class `pathlib.Path` :: the folder to save the file in. (default is `None` which saves it in the current directory `os.getcwd()`)
-        :type location: pathlib.Path
-        :param file_name: class `str` :: the name of the file to save. (default is "dicebear_avatar")
-        :type file_name: str
-        :param file_format: class `DFormat` :: the format of the file. (default is "svg")
-        :type file_format: dicebear.models.DFormat
-        :param overwrite: class `bool` ::  whether to overwrite an already existing file if it has the same file name and extension
-        :type overwrite: bool
-        :param open_after_save: class `bool` ::  whether to open the file after saving it to your device
-        :type open_after_save: bool
-        :return: class `str` :: the path of the saved image if saved successfully
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".save()")
-        if file_format not in DFormat.all_formats:
-            s = f'"{file_format}" is not a supported format!'
-            raise ImageError(s)
-        if location is None:
-            location = pathlib.Path(os.getcwd())
-        _location = os.path.join(location, f"{file_name}.{file_format}")
-        _location = self.__uniquify(_location) if overwrite is False else _location
-        try:
-            if file_format in [DFormat.svg, DFormat.json]:
-                with open(_location, "w", encoding="UTF-8") as f:
-                    f.write(self.text(file_format))
-                f.close()
-            else:
-                with open(_location, "wb") as f:
-                    f.write(self.bytes(file_format).read())
-                f.close()
-        except ValueError:
-            raise ImageValueError(_location)
-        except OSError as e:
-            raise ImageOSError(str(e))
-        if open_after_save:
-            self.view(use_pil=False)
-        return _location
+    def pillow(self, *, size: int | None = None) -> Any:
+        """A ``PIL.Image.Image`` (RGBA). Needs ``pip install "dicebear[all]"``."""
+        return _raster.pillow(self.svg, self._raster_size(size))
 
-    @_pilcheck
-    def pillow(self) -> Im.Image:
-        """
-        Convert a :py:class:`DAvatar` to a :py:class:`PIL.Image.Image` object.
-
-        :return: :py:class:`PIL.Image.Image`
-        :raise `dicebear.errors.PILError`:
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".pillow()")
-        raw_img = Im.open(self.bytes(DFormat.png)).tobytes()
-        img: Im.Image = Im.frombytes("RGBA", (256, 256), raw_img)
-        return img
-
-    def view(self, *, format: DFormat = DFormat.svg, use_pil: bool = True) -> None:
-        """
-        Open and view the avatar on your device.
-
-        :param format: class `DFormat` :: what format to use when opening the DAvatar image
-        :type format: dicebear.models.DFormat
-        :param use_pil: class `bool` :: whether to use Pillow module to open the avatar image
-        :type use_pil: bool
-        :return: :py:class:`NoneType`
-        :raise `dicebear.errors.PILError`:
-        """
-        _stats_increase(__filename__, self.__class__.__name__, ".view()")
-
-        if format not in DFormat.all_formats:
-            raise ImageError(f'"{format}" is not a supported format!')
-
-        if use_pil and _FindPil.found is True:
-            self.__view_pil()
-        elif use_pil and _FindPil.found is False:
-            log_error(ModuleNotFoundError("Module `Pillow` is not found or installed"), True)
-        else:
-            attr_name = f"url_{str(format).lower()}"
-            import webbrowser
-
-            webbrowser.open(getattr(self, attr_name))
-
-    open: callable = view
-
-    @_pilcheck
-    def __view_pil(self) -> None:
-        self.pillow().show("Dicebear Avatar")
-
-
-@functools.lru_cache(maxsize=16)
-def _get_request_cached(url: str, **kwargs) -> r.Response:
-    return r.get(url, timeout=TIMEOUT, **kwargs)
-
-
-def _get_request(url: str, to_cache: bool = True, **kwargs) -> r.Response:
-    if to_cache:
-        return _get_request_cached(url, **kwargs)
-    return r.get(url, **kwargs)
+    def view(self) -> Path:
+        """Opens the SVG in the default browser (animations included) and returns the temporary file."""
+        with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False, encoding="utf-8") as file:
+            file.write(self.svg)
+        path = Path(file.name)
+        webbrowser.open(path.as_uri())
+        return path

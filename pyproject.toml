@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "dicebear"
 dynamic = ["version"]
-description = "A python wrapper for DiceBear's avatar generating API."
+description = "Typed, offline DiceBear avatars for Python: every official style, your own styles, SVG/PNG/JPEG/WebP."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "vhjan", email = "jan@vhjan.me" }
 ]
@@ -15,22 +16,18 @@ maintainers = [
     { name = "vhjan", email = "jan@vhjan.me" }
 ]
 requires-python = ">=3.10"
-dependencies = ["requests", "urllib3"]
+dependencies = [
+    "dicebear-styles>=11.2.0,<11.3",
+    "dicebear-schema>=3.2,<4",
+    "jsonschema>=4.18",
+]
 keywords = [
-    "python", "dicebear", "avatar", "avatars", "generating", "generation",
-    "generator", "API", "wrapper", "image", "images", "picture", "pictures",
-    "png", "jpg", "svg", "json", "cli", "pillow", "pil", "requests",
-    "adventurer", "adventurer-neutral", "avataaars", "avataaars-neutral",
-    "big-ears", "big-ears-neutral", "big-smile", "bottts", "bottts-neutral",
-    "croodles", "croodles-neutral", "fun-emoji", "icons", "identicon",
-    "initials", "lorelei", "lorelei-neutral", "micah", "miniavs", "notionists",
-    "notionists-neutral", "open-peeps", "personas", "pixel-art",
-    "pixel-art-neutral", "shapes", "thumbs", "toon-head"
+    "dicebear", "avatar", "avatars", "identicon", "generator", "svg", "png",
+    "offline", "typed", "initials", "profile-picture", "placeholder",
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
-    "Intended Audience :: Other Audience",
     "Natural Language :: English",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
@@ -39,16 +36,14 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    "Operating System :: Unix",
-    "Operating System :: MacOS",
-    "Operating System :: Microsoft :: Windows",
-    "License :: OSI Approved :: MIT License",
-    "Topic :: Artistic Software",
-    "Topic :: Games/Entertainment",
+    "Operating System :: OS Independent",
     "Topic :: Multimedia :: Graphics",
-    "Topic :: Other/Nonlisted Topic",
-    "Topic :: Software Development :: Libraries :: Python Modules"
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
 ]
+
+[project.optional-dependencies]
+all = ["resvg-py>=0.5,<0.6", "Pillow>=10"]
 
 [project.urls]
 Homepage = "https://dicebear.vhjan.me/"
@@ -56,15 +51,50 @@ Documentation = "https://dicebear.vhjan.me/"
 Source = "https://github.com/vhjan/dicebear-py"
 Tracker = "https://github.com/vhjan/dicebear-py/issues"
 
+[dependency-groups]
+dev = ["pytest", "coverage", "mypy", "black", "pylint", "tox"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+dicebear = ["py.typed"]
 
 [tool.setuptools.dynamic]
 version = { attr = "dicebear.__version__" }
 
 [tool.black]
 line-length = 120
+extend-exclude = "src/dicebear/styles/(?!_base)[a-z0-9_]+\\.py"
+
+[tool.pylint.main]
+ignore-paths = ["src/dicebear/styles/(?!_base|__init__)[a-z0-9_]+\\.py"]
+extension-pkg-allow-list = ["resvg_py"]
 
 [tool.pylint.'MESSAGES CONTROL']
 max-line-length = 120
-disable = ["C0114", "C0116", "C0115", "C0199"]
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "too-few-public-methods",
+    "too-many-return-statements",
+    "too-many-branches",
+    "too-many-arguments",
+    "too-many-positional-arguments",
+    "too-many-locals",
+    "too-many-instance-attributes",
+    "too-many-public-methods",
+]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/dicebear"]
+
+[[tool.mypy.overrides]]
+module = ["jsonschema", "jsonschema.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

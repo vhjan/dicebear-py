@@ -7,6 +7,30 @@ If you encounter any bugs or errors, please open an [issue](https://github.com/v
 
 ***
 
+## v4.0.0
+
+Unreleased
+
+Version 4 renders avatars locally, like DiceBear 11, instead of calling DiceBear's hosted API. It is a rewrite with a new API: read the [migration guide](https://dicebear.vhjan.me/migration) before upgrading.
+
+### Added
+- Local, offline rendering, matching DiceBear's own output byte for byte (DiceBear styles 11.2).
+- All 69 official styles as typed classes in [`dicebear.styles`](https://dicebear.vhjan.me/reference/styles), with autocompletion for every option and variant.
+- [Dynamic usage](https://dicebear.vhjan.me/start/dynamic-usage): `styles.get(name)`, `describe()`, `from_dict()`/`to_dict()`, and validation that reports every problem at once.
+- [Custom styles](https://dicebear.vhjan.me/start/custom-styles): render your own style definitions, or generate typed classes with `python -m dicebear generate`.
+- Gradients, fixed color order, tags, titles, fonts and animations (DiceBear 11 options).
+- PNG, JPEG and WebP through the `dicebear[all]` extra.
+
+### Changed
+- `DAvatar`, `DStyle`, `DOptions`, `DColor` and `DFormat` became `Avatar`, `styles.*`, `Options`, `Color` and `Format`. See the [migration guide](https://dicebear.vhjan.me/migration).
+- Python names are snake_case (`background_color`, `border_radius`).
+
+### Removed
+- URLs, the hosted API, caching, `requests`, AVIF and usage statistics.
+- `edit()`, `customise()`, `create_avatar()`, `create_random()` and `bulk_create()` (see the migration guide for replacements).
+
+***
+
 ## v3.9.4
 
 2026-01-15

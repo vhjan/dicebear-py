@@ -5,8 +5,13 @@ on:
     types: [published]
 
 jobs:
+  tests:
+    name: Tests
+    uses: ./.github/workflows/test.yml
+
   build:
     name: Build distribution
+    needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

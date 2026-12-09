@@ -1,0 +1,306 @@
+{
+  "seed": {
+    "type": "string"
+  },
+  "size": {
+    "type": "number",
+    "min": 1,
+    "max": 4096
+  },
+  "idRandomization": {
+    "type": "boolean"
+  },
+  "title": {
+    "type": "string"
+  },
+  "flip": {
+    "type": "enum",
+    "values": [
+      "none",
+      "horizontal",
+      "vertical",
+      "both"
+    ],
+    "list": true
+  },
+  "fontFamily": {
+    "type": "string",
+    "list": true
+  },
+  "fontWeight": {
+    "type": "number",
+    "min": 1,
+    "max": 1000,
+    "list": true
+  },
+  "scale": {
+    "type": "range",
+    "min": 0,
+    "max": 10
+  },
+  "borderRadius": {
+    "type": "range",
+    "min": 0,
+    "max": 50
+  },
+  "rotate": {
+    "type": "range",
+    "min": -360,
+    "max": 360
+  },
+  "translateX": {
+    "type": "range",
+    "min": -1000,
+    "max": 1000
+  },
+  "translateY": {
+    "type": "range",
+    "min": -1000,
+    "max": 1000
+  },
+  "bodyVariant": {
+    "type": "enum",
+    "values": [
+      "default"
+    ],
+    "list": true,
+    "weighted": true
+  },
+  "bodyProbability": {
+    "type": "number",
+    "min": 0,
+    "max": 100
+  },
+  "eyesVariant": {
+    "type": "enum",
+    "values": [
+      "variant01",
+      "variant02",
+      "variant03",
+      "variant04",
+      "variant05",
+      "variant06",
+      "variant07",
+      "variant08"
+    ],
+    "list": true,
+    "weighted": true
+  },
+  "eyesProbability": {
+    "type": "number",
+    "min": 0,
+    "max": 100
+  },
+  "headVariant": {
+    "type": "enum",
+    "values": [
+      "default"
+    ],
+    "list": true,
+    "weighted": true
+  },
+  "headProbability": {
+    "type": "number",
+    "min": 0,
+    "max": 100
+  },
+  "mouthVariant": {
+    "type": "enum",
+    "values": [
+      "variant01",
+      "variant02",
+      "variant03",
+      "variant04",
+      "variant05"
+    ],
+    "list": true,
+    "weighted": true
+  },
+  "mouthProbability": {
+    "type": "number",
+    "min": 0,
+    "max": 100
+  },
+  "backgroundColor": {
+    "type": "color",
+    "list": true
+  },
+  "backgroundColorFill": {
+    "type": "enum",
+    "values": [
+      "solid",
+      "linear",
+      "radial"
+    ],
+    "list": true
+  },
+  "backgroundColorFillStops": {
+    "type": "range",
+    "min": 2
+  },
+  "backgroundColorAngle": {
+    "type": "range",
+    "min": -360,
+    "max": 360
+  },
+  "backgroundColorOrder": {
+    "type": "enum",
+    "values": [
+      "random",
+      "fixed"
+    ]
+  },
+  "eyesColor": {
+    "type": "color",
+    "list": true,
+    "contrastTo": "shape",
+    "notEqualTo": [
+      "shape"
+    ]
+  },
+  "eyesColorFill": {
+    "type": "enum",
+    "values": [
+      "solid",
+      "linear",
+      "radial"
+    ],
+    "list": true
+  },
+  "eyesColorFillStops": {
+    "type": "range",
+    "min": 2
+  },
+  "eyesColorAngle": {
+    "type": "range",
+    "min": -360,
+    "max": 360
+  },
+  "eyesColorOrder": {
+    "type": "enum",
+    "values": [
+      "random",
+      "fixed"
+    ]
+  },
+  "mouthColor": {
+    "type": "color",
+    "list": true,
+    "contrastTo": "shape",
+    "notEqualTo": [
+      "shape"
+    ]
+  },
+  "mouthColorFill": {
+    "type": "enum",
+    "values": [
+      "solid",
+      "linear",
+      "radial"
+    ],
+    "list": true
+  },
+  "mouthColorFillStops": {
+    "type": "range",
+    "min": 2
+  },
+  "mouthColorAngle": {
+    "type": "range",
+    "min": -360,
+    "max": 360
+  },
+  "mouthColorOrder": {
+    "type": "enum",
+    "values": [
+      "random",
+      "fixed"
+    ]
+  },
+  "shapeColor": {
+    "type": "color",
+    "list": true,
+    "notEqualTo": [
+      "background"
+    ]
+  },
+  "shapeColorFill": {
+    "type": "enum",
+    "values": [
+      "solid",
+      "linear",
+      "radial"
+    ],
+    "list": true
+  },
+  "shapeColorFillStops": {
+    "type": "range",
+    "min": 2
+  },
+  "shapeColorAngle": {
+    "type": "range",
+    "min": -360,
+    "max": 360
+  },
+  "shapeColorOrder": {
+    "type": "enum",
+    "values": [
+      "random",
+      "fixed"
+    ]
+  },
+  "animation": {
+    "type": "boolean"
+  },
+  "animationSpeed": {
+    "type": "range",
+    "min": 0.1,
+    "max": 10
+  },
+  "animationDelay": {
+    "type": "range",
+    "min": -3600,
+    "max": 3600
+  },
+  "animationRespectReducedMotion": {
+    "type": "boolean"
+  },
+  "blinkAnimation": {
+    "type": "boolean"
+  },
+  "blinkAnimationSpeed": {
+    "type": "range",
+    "min": 0.1,
+    "max": 10
+  },
+  "blinkAnimationDelay": {
+    "type": "range",
+    "min": -3600,
+    "max": 3600
+  },
+  "glanceAnimation": {
+    "type": "boolean"
+  },
+  "glanceAnimationSpeed": {
+    "type": "range",
+    "min": 0.1,
+    "max": 10
+  },
+  "glanceAnimationDelay": {
+    "type": "range",
+    "min": -3600,
+    "max": 3600
+  },
+  "swayAnimation": {
+    "type": "boolean"
+  },
+  "swayAnimationSpeed": {
+    "type": "range",
+    "min": 0.1,
+    "max": 10
+  },
+  "swayAnimationDelay": {
+    "type": "range",
+    "min": -3600,
+    "max": 3600
+  }
+}
