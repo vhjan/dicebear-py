@@ -13,13 +13,13 @@ import re
 from collections.abc import Callable, Iterator, Mapping
 from functools import cache
 from importlib.resources import files
-from typing import Any
+from typing import Any, Union
 
 from jsonschema import Draft7Validator, validators
 from jsonschema.exceptions import ValidationError as SchemaError
 from jsonschema.exceptions import best_match
 
-from ..errors import ErrorDetail, OptionsValidationError, StyleValidationError, ValidationError
+from ..errors import ErrorDetail, OptionsValidationError, StyleValidationError
 from .text import utf16_length
 
 MAX_DEPTH = 64
@@ -109,21 +109,62 @@ def _js_regex(pattern: str) -> str:
     return "".join(result)
 
 
-def _with_js_regexes(schema: Any) -> Any:
+def _forbidden_patterns(not_schema: Any) -> list[str] | None:
+    """The patterns of a ``not`` that only says "a string matching none of these", else ``None``.
+
+    Accepts ``{"type": "string", "anyOf": [{"pattern": ...}, ...]}``, where ``type`` may sit
+    on every branch instead, and descriptions anywhere.
+    """
+    if not isinstance(not_schema, dict) or not set(not_schema) <= {"anyOf", "type", "description"}:
+        return None
+    branches = not_schema.get("anyOf")
+    if not isinstance(branches, list) or not branches:
+        return None
+    for branch in branches:
+        if not isinstance(branch, dict) or "pattern" not in branch:
+            return None
+        if not set(branch) <= {"pattern", "type", "description"} or branch.get("type", "string") != "string":
+            return None
+    outer_type = not_schema.get("type")
+    if outer_type != "string" and (outer_type is not None or not all("type" in branch for branch in branches)):
+        return None
+    return [_js_regex(branch["pattern"]) for branch in branches]
+
+
+def _prepared(schema: Any) -> Any:
+    """The schema with JavaScript regex semantics, and its string filters made native.
+
+    ``"not": {"anyOf": [{"type": "string", "pattern": p}, ...]}`` (the schema's filter
+    against scripts and remote URLs, applied to every attribute) becomes
+    ``"forbiddenPatterns": [p, ...]``: the same check without the generic machinery,
+    which makes validating a style definition several times faster.
+    """
     if isinstance(schema, list):
-        return [_with_js_regexes(item) for item in schema]
+        return [_prepared(item) for item in schema]
     if not isinstance(schema, dict):
         return schema
 
-    result = {}
+    result: dict[str, Any] = {}
     for key, value in schema.items():
         if key == "pattern" and isinstance(value, str):
             result[key] = _js_regex(value)
         elif key == "patternProperties" and isinstance(value, dict):
-            result[key] = {_js_regex(name): _with_js_regexes(inner) for name, inner in value.items()}
+            result[key] = {_js_regex(name): _prepared(inner) for name, inner in value.items()}
+        elif key == "not" and (patterns := _forbidden_patterns(value)) is not None:
+            result["forbiddenPatterns"] = patterns
         else:
-            result[key] = _with_js_regexes(value)
+            result[key] = _prepared(value)
     return result
+
+
+@cache
+def _compiled(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern)
+
+
+def _forbidden(_validator: Any, patterns: list[str], instance: Any, _schema: Any) -> Iterator[SchemaError]:
+    if isinstance(instance, str) and any(_compiled(pattern).search(instance) for pattern in patterns):
+        yield SchemaError(f"{instance!r} matches a forbidden pattern")
 
 
 def _max_length(validator: Any, limit: int, instance: Any, _schema: Any) -> Iterator[SchemaError]:
@@ -136,19 +177,31 @@ def _min_length(validator: Any, limit: int, instance: Any, _schema: Any) -> Iter
         yield SchemaError(f"is shorter than {limit} characters")
 
 
-_JsValidator = validators.extend(Draft7Validator, {"maxLength": _max_length, "minLength": _min_length})
+_draft7_any_of = Draft7Validator.VALIDATORS["anyOf"]
+
+
+def _any_of(validator: Any, branches: list[Any], instance: Any, schema: Any) -> Iterator[SchemaError]:
+    """``anyOf`` that tries branches with a short-circuiting check before collecting errors.
+
+    Same result as the standard keyword, but valid input (the common case) no longer
+    builds every error of every failed branch, which halves the time to validate a
+    style definition.
+    """
+    if any(validator.evolve(schema=branch).is_valid(instance) for branch in branches):
+        return
+    yield from _draft7_any_of(validator, branches, instance, schema)
+
+
+_JsValidator = validators.extend(
+    Draft7Validator,
+    {"maxLength": _max_length, "minLength": _min_length, "anyOf": _any_of, "forbiddenPatterns": _forbidden},
+)
 
 
 @cache
 def _schema_validator(name: str) -> Any:
     schema = json.loads(files("dicebear_schema").joinpath(name).read_text(encoding="utf-8"))
-    return _JsValidator(_with_js_regexes(schema))
-
-
-def schema(name: str) -> dict[str, Any]:
-    """The raw schema ``options.json`` or ``definition.json`` from ``dicebear-schema``."""
-    loaded: dict[str, Any] = json.loads(files("dicebear_schema").joinpath(name).read_text(encoding="utf-8"))
-    return loaded
+    return _JsValidator(_prepared(schema))
 
 
 def _unknown_keys(error: SchemaError) -> list[str]:
@@ -167,9 +220,11 @@ def _details(error: SchemaError) -> Iterator[ErrorDetail]:
     path = _pointer(error.absolute_path)
     instance = _short(error.instance)
 
+    forbidden = f"{instance} contains something that is not allowed (scripts, remote URLs, CSS escapes)"
     messages: dict[str, Callable[[], str]] = {
         "pattern": lambda: f"{instance} does not have the expected format",
-        "not": lambda: f"{instance} contains something that is not allowed (scripts, remote URLs, CSS escapes)",
+        "not": lambda: forbidden,
+        "forbiddenPatterns": lambda: forbidden,
         "type": lambda: f"{instance} is not of type {error.validator_value!r}",
         "enum": lambda: f"{instance} is not one of {error.validator_value!r}",
         "anyOf": lambda: f"{instance} is not valid here",
@@ -178,17 +233,21 @@ def _details(error: SchemaError) -> Iterator[ErrorDetail]:
         "maxLength": lambda: f"{instance} {error.message}",
         "minLength": lambda: f"{instance} {error.message}",
     }
-    message = messages.get(str(error.validator), lambda: error.message)()
+    factory = messages.get(str(error.validator))
+    message = factory() if factory else str(error.message)
     yield ErrorDetail(path, message if len(message) <= 300 else message[:297] + "...")
 
 
-def _check_schema(name: str, value: Any, error_type: type[ValidationError]) -> None:
+_ErrorType = Union[type[OptionsValidationError], type[StyleValidationError]]
+
+
+def _check_schema(name: str, value: Any, error_type: _ErrorType) -> None:
     errors = sorted(_schema_validator(name).iter_errors(value), key=lambda e: _pointer(e.absolute_path))
     if errors:
         raise error_type([detail for error in errors for detail in _details(error)])
 
 
-def _plain_or_raise(value: Any, error_type: type[ValidationError]) -> Any:
+def _plain_or_raise(value: Any, error_type: _ErrorType) -> Any:
     issues: list[ErrorDetail] = []
     plain = to_plain(value, issues)
     if issues:
@@ -307,7 +366,7 @@ def _check_component_cycles(definition: dict[str, Any]) -> Iterator[ErrorDetail]
     for name, component in components.items():
         if _is_alias(component):
             continue
-        found = []
+        found: list[tuple[str, str, str]] = []
         for variant_name, variant in component["variants"].items():
             for element, path in _walk_elements(
                 variant["elements"], f"/components/{name}/variants/{variant_name}/elements"
@@ -315,7 +374,7 @@ def _check_component_cycles(definition: dict[str, Any]) -> Iterator[ErrorDetail]
                 referenced = element.get("name")
                 if element.get("type") == "component" and referenced in components:
                     source = components[referenced].get("extends", referenced)
-                    found.append((referenced, source, path))
+                    found.append((str(referenced), str(source), path))
         references[name] = found
 
     on_stack: set[str] = set()

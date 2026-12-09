@@ -19,7 +19,12 @@ from .text import xml_escape
 
 # Outermost to innermost wrapper; every port nests animation tracks in this order.
 _TRACK_ORDER = ("translateX", "translateY", "rotate", "scaleX", "scaleY", "opacity")
-_DIRECTIONS = {"normal": "normal", "reverse": "reverse", "alternate": "alternate", "alternateReverse": "alternate-reverse"}
+_DIRECTIONS = {
+    "normal": "normal",
+    "reverse": "reverse",
+    "alternate": "alternate",
+    "alternateReverse": "alternate-reverse",
+}
 _EASINGS = {
     "linear": "linear",
     "ease": "ease",
@@ -497,9 +502,7 @@ class Renderer:
         parts = []
 
         for index, frame in enumerate(frames):
-            easing_css = (
-                _easing_css(frame["easing"]) if "easing" in frame and index < len(frames) - 1 else default_css
-            )
+            easing_css = _easing_css(frame["easing"]) if "easing" in frame and index < len(frames) - 1 else default_css
             timing = f";animation-timing-function:{easing_css}" if easing_css != default_css else ""
             parts.append(f"{num(frame['at'])}%{{{_track_declaration(track, frame['value'])}{timing}}}")
 

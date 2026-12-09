@@ -128,10 +128,11 @@ class Resolver:
     # -- global options ----------------------------------------------------------------------------
 
     def size(self) -> float | None:
-        return self._memo("size", lambda: self._option("size"))
+        size: float | None = self._memo("size", lambda: self._option("size"))
+        return size
 
     def id_randomization(self) -> bool:
-        return self._memo("idRandomization", lambda: bool(self._option("idRandomization") or False))
+        return self._memo("idRandomization", lambda: bool(self._option("idRandomization")))
 
     def title(self) -> str | None:
         def compute() -> str | None:
@@ -174,7 +175,7 @@ class Resolver:
 
     def animation(self) -> bool:
         """The global switch; never seed dependent."""
-        return self._memo("animation", lambda: bool(self._option("animation") or False))
+        return self._memo("animation", lambda: bool(self._option("animation")))
 
     def animation_plays(self, name: str | None) -> bool:
         """A named timeline follows its own switch when set, every other one the global switch."""
@@ -289,7 +290,7 @@ class Resolver:
         return self._memo_number(f"{name}ColorAngle", _as_range(self._option(f"{name}ColorAngle")), 0)
 
     def _color_order_fixed(self, name: str) -> bool:
-        return self._option(f"{name}ColorOrder") == "fixed"
+        return bool(self._option(f"{name}ColorOrder") == "fixed")
 
     def _resolve_color(self, name: str) -> list[str]:
         user = self._option(f"{name}Color")

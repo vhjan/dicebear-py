@@ -69,15 +69,33 @@ extend-exclude = "src/dicebear/styles/(?!_base)[a-z0-9_]+\\.py"
 
 [tool.pylint.main]
 ignore-paths = ["src/dicebear/styles/(?!_base|__init__)[a-z0-9_]+\\.py"]
+extension-pkg-allow-list = ["resvg_py"]
 
 [tool.pylint.'MESSAGES CONTROL']
 max-line-length = 120
-disable = ["C0114", "C0116", "C0115", "R0903", "R0911", "R0912", "R0913", "R0917"]
+# Docstrings are written where they help; size limits don't fit a renderer that mirrors upstream.
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "too-few-public-methods",
+    "too-many-return-statements",
+    "too-many-branches",
+    "too-many-arguments",
+    "too-many-positional-arguments",
+    "too-many-locals",
+    "too-many-instance-attributes",
+    "too-many-public-methods",
+]
 
 [tool.mypy]
 python_version = "3.10"
 strict = true
 files = ["src/dicebear"]
+
+[[tool.mypy.overrides]]
+module = ["jsonschema", "jsonschema.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

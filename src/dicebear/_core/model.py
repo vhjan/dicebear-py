@@ -189,7 +189,7 @@ class StyleModel:
             return []
         if component.extends is not None:
             return [target]
-        return [name for name, entry in self.components.items() if name == target or entry.extends == target]
+        return [name for name, entry in self.components.items() if target in (name, entry.extends)]
 
     def _all_elements(self) -> Iterator[Element]:
         def walk(elements: list[Element]) -> Iterator[Element]:

@@ -1,11 +1,10 @@
 ---
 description: >-
-  This is an API wrapper for Dicebear written in Python so Python users can also
-  easily make use of this amazing API! The API can generate more than 1
-  sexdecillion (that's 17 zero's!) unique avatars!
+  Typed, offline DiceBear avatars for Python: every official style, your own
+  styles, SVG/PNG/JPEG/WebP.
 ---
 
-# 🐻 Dicebear Python API Wrapper
+# 🐻 DiceBear for Python
 
 <figure><img src="https://img.shields.io/pypi/v/dicebear" alt="Version"><figcaption><p><strong>CURRENT VERSION</strong></p></figcaption></figure>
 
@@ -14,114 +13,45 @@ description: >-
 ![Supported Python Versions](https://img.shields.io/pypi/pyversions/dicebear) ![GitHub Issues](https://img.shields.io/github/issues/vhjan/dicebear-py) ![Maintenance](https://img.shields.io/maintenance/yes/2026) ![Version Status](https://img.shields.io/pypi/status/dicebear)
 
 {% hint style="info" %}
-Dicebear's Python package is <mark style="color:$success;background-color:$success;">up-to-date</mark> with Dicebear's API!
+`dicebear` 4 renders avatars locally, like DiceBear 11. It is up-to-date with DiceBear's styles 11.2.
 {% endhint %}
 
 {% hint style="warning" %}
-Always make sure to update to the latest version to avoid experiencing unresolved bugs!
+Upgrading from 3.x? Version 4 is a rewrite: read the [migration guide](migration.md).
 {% endhint %}
 
 ## Introduction
 
-[`dicebear`](https://pypi.org/project/dicebear/) is an API wrapper for [https://dicebear.com](https://dicebear.com). Using this wrapper you can get custom avatars for your program.\
-For an example go to [`examples/dicebear.py`](https://github.com/vhjan/dicebear-py/tree/main/examples).
+[`dicebear`](https://pypi.org/project/dicebear/) creates [DiceBear](https://www.dicebear.com) avatars in Python. It works **offline**: avatars are drawn from DiceBear's style definitions on your machine, with the same result, byte for byte, as DiceBear's own libraries.
 
-## Other languages
+* **Typed and plug-and-play**: every official style is a class whose options your editor completes, values included. Every value is validated at runtime as well.
+* **Dynamic**: choose styles and options by name, from JSON or from a form, and get every validation problem at once. See [Dynamic usage](start/dynamic-usage.md).
+* **Your own styles**: render any DiceBear style definition, or generate a typed class for it. See [Custom styles](start/custom-styles.md).
+* **SVG, PNG, JPEG and WebP** output.
 
-If you want to use Dicebear avatars but don't use Python, you can use the [dicebear Golang package](https://github.com/vhjan/dicebear-go) or the [official JS/TS package](https://github.com/dicebear/dicebear).
+```python
+from dicebear import Avatar, Options, styles
+
+avatar = Avatar(styles.Lorelei(hair_variant="variant10"), seed="Jane", options=Options(size=128))
+avatar.save("jane.png")
+```
+
+Get started with the [quick start](start/quick-start.md).
 
 ## Useful links
 
-* Official Dicebear: [https://dicebear.com/](https://dicebear.com/)
+* Official DiceBear: [https://www.dicebear.com/](https://www.dicebear.com/)
 * PyPI: [https://pypi.org/project/dicebear/](https://pypi.org/project/dicebear/)
-* Docs: [https://dicebear.vhjan.me/](https://dicebear.vhjan.me/)
 * GitHub: [https://github.com/vhjan/dicebear-py](https://github.com/vhjan/dicebear-py)
-* Dicebear Python CLI: [https://github.com/vhjan/dicebear-cli](https://github.com/vhjan/dicebear-cli)
 * Golang package: [https://github.com/vhjan/dicebear-go](https://github.com/vhjan/dicebear-go)
 * JS/TS library: [https://github.com/dicebear/dicebear](https://github.com/dicebear/dicebear)
 
-## How to install
-
-Run `pip install -U dicebear`\
-If that doesn't work try `py -m pip install -U dicebear` If that still does not work, try replacing `py` with `python` or `python3`
-
-## Usage
-
-Important note: _Pillow_ is not a required dependency, it's only required when you want to be able to edit the avatar images (using [`DAvatar.pillow()`](reference/avatar.md#def-pillow)). When using a `PIL` function while it's not installed it will raise [`dicebear.errors.PILError`](reference/errors.md#class-pilerror-imageerror).
-
-When the environment variable `ENABLE_PYTHON_DICEBEAR_USAGE_STATS` is set to true, an API will be pinged on most function calls to update this package's usage stats. This will be used to analyse Dicebear's usage and improve your overall experience, but may have performance costs.
-
-```python
-import PIL.Image
-import os
-from dicebear import DAvatar, DStyle, DOptions, DColor, DFormat, bulk_create
-
-# Enable anonymous usage statistics
-os.environ['ENABLE_PYTHON_DICEBEAR_USAGE_STATS'] = 'true'
-
-# Creating options
-options = DOptions(
-    backgroundColor=DColor("00ddd0"),
-    rotate=90
-)
-
-# Making a DAvatar object
-av = DAvatar(
-    style=DStyle.pixel_art,
-    seed="John Apple",
-    options=options
-)
-print(av.url_svg)  # Prints the svg url
-
-# Editing the DAvatar object
-av.edit(
-    extra_options=DOptions(backgroundColor=DColor("000000"))
-)
-# Using `extra_options` keep the `rotate` option but override the `backgroundColor` option
-
-print(av.url_webp)  # Prints the webp url
-
-# Editing the style specific customisations
-av.customise(
-    blank_options={
-        "face": "variant04"
-    }
-)
-# Using `blank_options` will delete your previous customisations for this DAvatar and generate new ones
-
-print(av.url_png)  # Prints the png url
-
-# Saving an avatar to your device
-av.save(
-    location=None,  # Passing `None` will save it in the current working directory
-    file_name="dicebear_avatar",
-    file_format=DFormat.svg,
-    overwrite=True,
-    open_after_save=False
-)
-
-# Converting the DAvatar object into a PIL.Image.Image object
-av_img: PIL.Image.Image = av.pillow()
-
-# Opening and viewing the DAvatar image
-av.open(use_pil=True)  # or av.view()
-
-# Creating multiple random avatars of the same style at once
-avatars: list = bulk_create(style=DStyle.random(), amount=10)
-```
-
-## CLI Usage
-
-Dicebear has a CLI package that uses Python to generate avatars quickly. You can't customize each avatar, to do that you'll need to use the Python module.
-
-To use the CLI run `pip install dicebear-cli` in a terminal. Documentation can be found here: [https://github.com/vhjan/dicebear-cli](https://github.com/vhjan/dicebear-cli).
-
 ## Credits
 
-Special thanks to [DiceBear](https://github.com/dicebear) ([Florian Körner](https://github.com/FlorianKoerner)) for making this amazing API and to [all artists](https://dicebear.com/licenses) that helped making avatars!
+Special thanks to [DiceBear](https://github.com/dicebear) ([Florian Körner](https://github.com/FlorianKoerner)) and to [all artists](https://www.dicebear.com/licenses) who created these styles!
 
-## Licenses and privacy policy
+## Licenses
 
-* Dicebear **Licenses**: [https://dicebear.com/licenses](https://dicebear.com/licenses)
-* Dicebear **Privacy Policy**: [https://dicebear.com/legal/privacy-policy](https://dicebear.com/legal/privacy-policy)
-* Dicebear Python API wrapper (this project): [https://dicebear.vhjan.me/license/](https://dicebear.vhjan.me/license/)
+The avatar styles have their own licenses, listed per style in [Customization](start/customization.md#styles). Some, such as CC BY 4.0, require you to credit the artist: `styles.Adventurer.meta().attribution` gives a ready-made credit line, and every SVG embeds its style's license.
+
+This package is [MIT licensed](license.md). Its rendering engine is an independent implementation, verified against DiceBear's published test fixtures. This project and its owner are not affiliated with DiceBear.

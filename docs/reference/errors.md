@@ -1,99 +1,64 @@
 ---
-description: Error classes to find errors more accurately.
+description: Every error dicebear raises, and what is in it.
 ---
 
 # Errors
 
-## _class Error(_[_<mark style="color:blue;">Exception</mark>_](https://docs.python.org/3/library/exceptions.html#Exception)_)_
-
-Generic error.
-
 ```python
-def __init__(self,
-    error_type: str = "",
-    message: str = ""
-) -> None
+from dicebear import errors  # or import them from dicebear directly
 ```
 
-### _class HTTPError(_[_<mark style="color:blue;">Error</mark>_](errors.md#class-error)_)_
+Every error is a `DiceBearError`, and also the built-in exception you'd expect, so `except ValueError` works as well.
 
-The API call returned an error.
+## `DiceBearError`
 
-```python
-def __init__(self,
-    dic: dict # The caught HTTP error will often be returned as a dict
-) -> None
-```
+Base class of all errors of this package.
 
-## _class ImageError(_[_<mark style="color:blue;">Exception</mark>_](https://docs.python.org/3/library/exceptions.html#Exception)_)_
+## `OptionsValidationError`
 
-Generic error in terms of the avatar image.
+`ValidationError` → `DiceBearError`, `ValueError`
 
-```python
-def __init__(self,
-    message: str = None
-) -> None
-```
+Avatar options are invalid: an unknown option, an unknown variant name, a wrong type or a value out of range.
 
-### _class ImageValueError(_[_<mark style="color:blue;">ImageError</mark>_](errors.md#class-imageerror-exception)_)_
+## `StyleValidationError`
 
-The avatar image has a value error.
+`ValidationError` → `DiceBearError`, `ValueError`
+
+A style definition is invalid. Raised by `StyleDefinition.from_file`, `from_json` and `from_dict`.
+
+## `ValidationError`
+
+Base class of both validation errors. `errors` is a tuple of `ErrorDetail`, one for **every** problem found:
 
 ```python
-def __init__(self,
-    file_name: str = None
-) -> None
+try:
+    ...
+except ValidationError as error:
+    for detail in error.errors:
+        print(detail.path, detail.message)
 ```
 
-### _class ImageOSError(_[_<mark style="color:blue;">ImageError</mark>_](errors.md#class-imageerror-exception)_)_
+### `ErrorDetail`
 
-The image cannot be written to your device.
+Frozen dataclass:
 
-```python
-def __init__(self,
-    message: str = None
-) -> None
-```
+* `path`: a JSON pointer to the problem, such as `/hair_variant` or `/rotate/0` (`""` for the value as a whole). Option names are in snake_case.
+* `message`: what is wrong, with suggestions where possible.
 
-### _class PILError(_[_<mark style="color:blue;">ImageError</mark>_](errors.md#class-imageerror-exception)_)_
+## `UnknownStyleError`
 
-`PIL` is not installed or a DAvatar method that uses `PIL` raised an unexpected error.
+`DiceBearError`, `LookupError`
 
-```python
-def __init__(self,
-    message: str = "To use this function you need to install Pillow."
-) -> None
-```
+`styles.get()` or `StyleDefinition.builtin()` got a name that is not a style. The message suggests similar names.
 
-## _class IncorrectColor(_[_<mark style="color:blue;">Exception</mark>_](https://docs.python.org/3/library/exceptions.html#Exception)_)_
+## `CircularColorReferenceError`
 
-The color you provided is not in hex format.
+`DiceBearError`, `ValueError`
 
-```python
-def __init__(self,
-    wrong_color: str = None
-) -> None
-```
+A style's colors depend on each other in a loop (through `notEqualTo` or `contrastTo`). `chain` lists the colors in the loop.
 
-## _class InvalidOption(_[_<mark style="color:blue;">Exception</mark>_](https://docs.python.org/3/library/exceptions.html#Exception)_)_
+## `RasterUnavailableError`
 
-The option you provided is not a valid option.
+`DiceBearError`, `ImportError`
 
-```python
-def __init__(self,
-    wrong_option: str = None
-) -> None
-```
-
-## _def log\_error()_
-
-Manually log an error either printing the error or raising it.
-
-```python
-def log_error(
-    exception: Union[Exception, str],
-    raise_error: bool = False
-) -> None
-```
-
-> Raises: The given `exception` if `raise_error` is set to `True`
+PNG, JPEG, WebP or `pillow()` was used without the optional dependencies. Install them with `pip install "dicebear[all]"`.
