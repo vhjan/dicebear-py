@@ -1,15 +1,15 @@
-"""Writes tests/fixtures/golden.json: hashes of upstream output for every built-in style.
+"""Writes tests/fixtures/golden.json: reference output hashes for every built-in style.
 
-The parity fixtures only cover upstream's small test styles. This file covers
-the 69 real ones. It must be run with the upstream Python port as oracle, in a
-separate virtual environment (``dicebear-core`` also imports as ``dicebear``,
-so it can never be installed next to this package):
+The parity fixtures only cover DiceBear's small test styles; this file covers the
+69 real ones. Run it with DiceBear's official Python package, ``dicebear-core``, in
+a separate virtual environment (it also imports as ``dicebear``, so it can't be
+installed next to this package):
 
-    python -m venv .oracle
-    .oracle/bin/pip install "dicebear-core==11.2.0" "dicebear-styles==11.2.0"
-    .oracle/bin/python scripts/make_golden.py
+    python -m venv .reference
+    .reference/bin/pip install "dicebear-core==11.2.0" "dicebear-styles==11.2.0"
+    .reference/bin/python scripts/make_golden.py
 
-The oracle is only used here; the package never imports it.
+``dicebear-core`` is only used here; this package never imports it.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
-import dicebear  # the upstream port (dicebear-core), see above
+import dicebear  # dicebear-core, see above
 
 # pylint: disable=no-member  # linted against this package, but run against dicebear-core
 
@@ -92,7 +92,7 @@ def main() -> int:
 
     root = files("dicebear_styles")
     golden: dict[str, Any] = {
-        "oracle": f"dicebear-core {metadata.version('dicebear-core')}",
+        "reference": f"dicebear-core {metadata.version('dicebear-core')}",
         "styles_version": metadata.version("dicebear-styles"),
         "styles": {},
     }

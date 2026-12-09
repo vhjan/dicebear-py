@@ -1,4 +1,4 @@
-"""The rendering engine: plain upstream-style dicts in, SVG out.
+"""The rendering engine: plain DiceBear option dicts in, SVG out.
 
 Everything below this package works with DiceBear's own (camelCase) option
 names and JSON-like values, so it can be checked against the shared fixtures.
@@ -19,7 +19,7 @@ class Rendered(NamedTuple):
 
 
 def render(style: StyleModel, options: dict[str, Any]) -> Rendered:
-    """Renders validated ``options`` (upstream keys) with a style; never validates itself."""
+    """Renders validated ``options`` (DiceBear keys) with a style; never validates itself."""
     resolver = Resolver(style, options)
     svg = Renderer(style, resolver).render()
     return Rendered(svg, resolver.resolved())

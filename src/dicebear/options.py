@@ -68,7 +68,7 @@ class Color:
         object.__setattr__(self, "order", order)
 
     def options(self, prefix: str) -> dict[str, Any]:
-        """The upstream option keys for color group ``prefix``, e.g. ``hairColor``, ``hairColorFill``."""
+        """The DiceBear option keys for color group ``prefix``, e.g. ``hairColor``, ``hairColorFill``."""
         result: dict[str, Any] = {}
         if self.values:
             result[f"{prefix}Color"] = list(self.values)
@@ -103,7 +103,7 @@ ColorOption = Union[str, Sequence[str], Color]
 
 
 def expand(key: str, value: Any) -> dict[str, Any]:
-    """Upstream option(s) for one camelCase key; :class:`Color` and :class:`Animation` fan out."""
+    """DiceBear option(s) for one camelCase key; :class:`Color` and :class:`Animation` fan out."""
     if isinstance(value, Color) and key.endswith("Color"):
         return value.options(key[: -len("Color")])
     if isinstance(value, Animation) and key.endswith("Animation"):
@@ -121,7 +121,7 @@ def flatten(options: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def group(data: Mapping[str, Any], colors: Iterable[str], animations: Iterable[str]) -> dict[str, Any]:
-    """Folds flat upstream keys (``hairColorFill``, ``blinkAnimationSpeed``...) into Color/Animation values.
+    """Folds flat DiceBear keys (``hairColorFill``, ``blinkAnimationSpeed``...) into Color/Animation values.
 
     Keys may be camelCase or snake_case; the result uses camelCase keys.
     """
@@ -162,7 +162,7 @@ def group(data: Mapping[str, Any], colors: Iterable[str], animations: Iterable[s
 
 
 def check(raw: Mapping[str, Any], allowed: Mapping[str, Mapping[str, Any]], owner: str) -> None:
-    """Validates upstream-keyed options against the schema and the option descriptor ``allowed``.
+    """Validates DiceBear-keyed options against the schema and the option descriptor ``allowed``.
 
     Every problem is collected; paths use the Python (snake_case) option names.
     """
@@ -220,7 +220,7 @@ def snake_path(detail: ErrorDetail) -> ErrorDetail:
 
 
 def describe_fields(descriptor: Mapping[str, Mapping[str, Any]], keys: Iterable[str]) -> dict[str, dict[str, Any]]:
-    """Descriptor entries keyed by Python name, each with its upstream ``key``."""
+    """Descriptor entries keyed by Python name, each with its DiceBear ``key``."""
     return {to_snake(key): {"key": key, **copy.deepcopy(dict(descriptor[key]))} for key in keys}
 
 
@@ -237,7 +237,7 @@ def _global_descriptor() -> dict[str, dict[str, Any]]:
 
 
 GLOBAL_KEYS: frozenset[str] = frozenset(_global_descriptor())
-"""Upstream keys owned by :class:`Options` rather than by a style."""
+"""DiceBear keys owned by :class:`Options` rather than by a style."""
 
 
 @dataclass(frozen=True, kw_only=True, repr=False)

@@ -73,7 +73,6 @@ extension-pkg-allow-list = ["resvg_py"]
 
 [tool.pylint.'MESSAGES CONTROL']
 max-line-length = 120
-# Docstrings are written where they help; size limits don't fit a renderer that mirrors upstream.
 disable = [
     "missing-module-docstring",
     "missing-class-docstring",

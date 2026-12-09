@@ -1,7 +1,7 @@
-"""Download the upstream DiceBear parity fixtures into tests/fixtures/parity.
+"""Download the DiceBear parity fixtures into tests/fixtures/parity.
 
 The fixtures are MIT licensed test data from https://github.com/dicebear/dicebear
-(``tests/fixtures/parity``). They pin the exact output our renderer must produce.
+(``tests/fixtures/parity``). They define the exact output the renderer must produce.
 
 Usage: python scripts/update_fixtures.py [--ref v11.2.0]
 """

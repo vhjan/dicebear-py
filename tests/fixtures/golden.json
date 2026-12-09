@@ -1,5 +1,5 @@
 {
- "oracle": "dicebear-core 11.2.0",
+ "reference": "dicebear-core 11.2.0",
  "styles_version": "11.2.0",
  "styles": {
   "adventurer-neutral": [

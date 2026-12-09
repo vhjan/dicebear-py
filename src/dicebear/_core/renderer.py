@@ -17,7 +17,7 @@ from .text import format_number as num
 from .text import initials as initials_of
 from .text import xml_escape
 
-# Outermost to innermost wrapper; every port nests animation tracks in this order.
+# Outermost to innermost wrapper, the order in which DiceBear nests animation tracks.
 _TRACK_ORDER = ("translateX", "translateY", "rotate", "scaleX", "scaleY", "opacity")
 _DIRECTIONS = {
     "normal": "normal",

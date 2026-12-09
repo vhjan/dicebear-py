@@ -35,9 +35,9 @@ def _definition(style: str) -> StyleDefinition:
     return StyleDefinition.from_file(PARITY / "styles" / f"{style}.json")
 
 
-# Upstream ignores options and variant names a style does not have; these fixtures test that.
-# dicebear rejects them instead, with "did you mean" suggestions (the engine itself still
-# renders them like upstream, see test_parity_avatars.py).
+# DiceBear ignores options and variant names a style does not have; these fixtures test that.
+# The public API rejects them instead, with "did you mean" suggestions (the engine itself
+# still renders them like DiceBear, see test_parity_avatars.py).
 UNKNOWN_TO_THE_STYLE = {
     "declarative-named-unknown": "/bounce_animation",
     "declarative-named-speed-unknown": "/bounce_animation_speed",
@@ -51,7 +51,7 @@ UNKNOWN_TO_THE_STYLE = {
 
 @pytest.mark.parametrize(("style", "case"), AVATAR_CASES)
 def test_parity_through_public_api(style: str, case: dict) -> None:
-    """Upstream's avatar fixtures, rendered via from_file + Avatar.from_dict."""
+    """DiceBear's avatar fixtures, rendered via from_file + Avatar.from_dict."""
     options = dict(case["options"])
     seed = options.pop("seed", "")
     data = {"seed": seed, "options": options}

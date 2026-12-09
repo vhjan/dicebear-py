@@ -14,7 +14,7 @@ _DELAY = {"type": "range", "min": -3600, "max": 3600}
 
 
 def describe(style: StyleModel) -> dict[str, dict[str, Any]]:
-    """Option name (upstream camelCase) to field description, in DiceBear's canonical order."""
+    """Option name (DiceBear camelCase) to field description, in DiceBear's canonical order."""
     result: dict[str, dict[str, Any]] = {
         "seed": {"type": "string"},
         "size": {"type": "number", "min": 1, "max": 4096},

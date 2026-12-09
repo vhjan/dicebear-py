@@ -53,7 +53,7 @@ def test_data_uri_and_json() -> None:
     assert "<title>Jane &amp; co</title>" in avatar.svg
 
 
-def test_colors_and_animations_expand_to_upstream_keys() -> None:
+def test_colors_and_animations_expand_to_dicebear_keys() -> None:
     style = styles.Thumbs(
         shape_color=Color("ff0000", "00ff00", fill=["linear", "radial"], stops=(2, 3), angle=(0, 90), order="fixed"),
         blink_animation=Animation(speed=(0.5, 2), delay=1),

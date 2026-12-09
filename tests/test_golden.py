@@ -1,4 +1,4 @@
-"""Every built-in style matches upstream output (hashes made by scripts/make_golden.py)."""
+"""Every built-in style matches DiceBear's output (hashes made by scripts/make_golden.py)."""
 
 import hashlib
 import json
