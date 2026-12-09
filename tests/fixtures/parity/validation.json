@@ -1,0 +1,4773 @@
+{
+  "styles": [
+    {
+      "id": "minimal",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "with-component-and-color",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "components": {
+          "shape": {
+            "width": 100,
+            "height": 100,
+            "variants": {
+              "a": {
+                "elements": []
+              },
+              "b": {
+                "elements": []
+              }
+            }
+          }
+        },
+        "colors": {
+          "fill": {
+            "values": [
+              "#000000"
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "empty",
+      "definition": {},
+      "valid": false
+    },
+    {
+      "id": "missing-canvas",
+      "definition": {
+        "components": {}
+      },
+      "valid": false
+    },
+    {
+      "id": "canvas-not-object",
+      "definition": {
+        "canvas": "nope"
+      },
+      "valid": false
+    },
+    {
+      "id": "canvas-missing-size",
+      "definition": {
+        "canvas": {
+          "elements": []
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "alias-to-unknown-component",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "components": {
+          "a": {
+            "extends": "missing"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "alias-to-prototype-member",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "components": {
+          "a": {
+            "extends": "constructor"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "component-cycle-self",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "a"
+            }
+          ]
+        },
+        "components": {
+          "a": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "a"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "component-cycle-indirect",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "a"
+            }
+          ]
+        },
+        "components": {
+          "a": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "b"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "b": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "c"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "c": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "a"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "component-cycle-through-alias",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "a"
+            }
+          ]
+        },
+        "components": {
+          "a": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "aCopy"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "aCopy": {
+            "extends": "a"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "component-cycle-unreachable",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "a"
+            }
+          ]
+        },
+        "components": {
+          "a": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": []
+              }
+            }
+          },
+          "b": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "c"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "c": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "b"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "component-graph-without-cycle",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "a"
+            }
+          ]
+        },
+        "components": {
+          "a": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "b"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "c"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "bCopy"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "b": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "d"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "c": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "d"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "d": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "only": {
+                "elements": [
+                  {
+                    "type": "element",
+                    "name": "g",
+                    "children": [
+                      {
+                        "type": "component",
+                        "name": "missing"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "bCopy": {
+            "extends": "b"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "hides-component",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "beard"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "hides-alias",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "beardEcho"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          },
+          "beardEcho": {
+            "extends": "beard"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "hides-unknown-component",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "moustache"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-prototype-member",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "constructor"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-own-component",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "hat"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-own-component-through-alias",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "hatTwin"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          },
+          "hatTwin": {
+            "extends": "hat"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-chain",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "beard"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": [],
+                "hides": [
+                  "mouth"
+                ]
+              }
+            }
+          },
+          "mouth": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "open": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-chain-through-alias",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "beardEcho"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": [],
+                "hides": [
+                  "mouth"
+                ]
+              }
+            }
+          },
+          "beardEcho": {
+            "extends": "beard"
+          },
+          "mouth": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "open": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-empty-list",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": []
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "unknown-root-key",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "unexpected": true
+      },
+      "valid": false
+    },
+    {
+      "id": "tagged-variant",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "components": {
+          "hair": {
+            "width": 100,
+            "height": 100,
+            "variants": {
+              "long": {
+                "elements": [],
+                "tags": [
+                  "hairLength:long",
+                  "tone:cool"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "invalid-tag-uppercase",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "components": {
+          "hair": {
+            "width": 100,
+            "height": 100,
+            "variants": {
+              "long": {
+                "elements": [],
+                "tags": [
+                  "HairLength:Long"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hex-color-trailing-newline",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "brand": {
+            "values": [
+              "#00ff00\n"
+            ]
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "component-name-trailing-newline",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "components": {
+          "eyes\n": {
+            "width": 100,
+            "height": 100,
+            "variants": {
+              "a": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "href-trailing-newline",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "href": "#a\n"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "href-plain",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "href": "#a"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "script-url-behind-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript :alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url ( https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-inner-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url( https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url( #local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "script-url-behind-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\t:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\t(\thttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-inner-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\thttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\t#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "script-url-behind-line-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\n:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-line-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\n(\nhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-inner-line-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\nhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-line-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\n#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "script-url-behind-carriage-return",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\r:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-carriage-return",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\r(\rhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-inner-carriage-return",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\rhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-carriage-return",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\r#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "script-url-behind-vertical-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u000b:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-vertical-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u000b(\u000bhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-vertical-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u000bhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-vertical-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u000b#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-form-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\f:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-form-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\f(\fhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "remote-url-behind-inner-form-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\fhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-form-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\f#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "script-url-behind-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u00a0:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u00a0(\u00a0https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u00a0https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u00a0#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-next-line",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u0085:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-next-line",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u0085(\u0085https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-next-line",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u0085https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-next-line",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u0085#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-ogham-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u1680:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-ogham-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u1680(\u1680https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-ogham-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u1680https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-ogham-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u1680#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-en-quad",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u2000:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-en-quad",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u2000(\u2000https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-en-quad",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u2000https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-en-quad",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u2000#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-em-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u2003:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-em-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u2003(\u2003https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-em-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u2003https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-em-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u2003#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-line-separator",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u2028:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-line-separator",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u2028(\u2028https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-line-separator",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u2028https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-line-separator",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u2028#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-paragraph-separator",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u2029:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-paragraph-separator",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u2029(\u2029https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-paragraph-separator",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u2029https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-paragraph-separator",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u2029#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-narrow-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u202f:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-narrow-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u202f(\u202fhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-narrow-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u202fhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-narrow-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u202f#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-medium-mathematical-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u205f:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-medium-mathematical-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u205f(\u205fhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-medium-mathematical-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u205fhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-medium-mathematical-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u205f#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-ideographic-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\u3000:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-ideographic-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u3000(\u3000https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-ideographic-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u3000https://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-ideographic-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\u3000#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-behind-zero-width-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript\ufeff:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-zero-width-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\ufeff(\ufeffhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "remote-url-behind-inner-zero-width-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\ufeffhttps://evil.example"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-behind-inner-zero-width-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(\ufeff#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "script-url-plain",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "javascript:alert(1)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "local-url-plain",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url(#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "local-url-behind-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url( #local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "local-url-behind-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": "url\u00a0(\u00a0#local)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-minimal",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "duration": 1,
+                  "tracks": {
+                    "opacity": {
+                      "keyframes": [
+                        {
+                          "at": 0,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-named",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "name": "blink",
+                  "duration": 1,
+                  "tracks": {
+                    "opacity": {
+                      "keyframes": [
+                        {
+                          "at": 0,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-name-bad-pattern",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "name": "Has-Dash",
+                  "duration": 1,
+                  "tracks": {
+                    "opacity": {
+                      "keyframes": [
+                        {
+                          "at": 0,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-unknown-track",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "duration": 1,
+                  "tracks": {
+                    "skewX": {
+                      "keyframes": [
+                        {
+                          "at": 0,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-at-out-of-range",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "duration": 1,
+                  "tracks": {
+                    "opacity": {
+                      "keyframes": [
+                        {
+                          "at": 101,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-missing-duration",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "tracks": {
+                    "opacity": {
+                      "keyframes": [
+                        {
+                          "at": 0,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-empty-tracks",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "duration": 1,
+                  "tracks": {}
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-empty-array",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": []
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-descending-keyframes",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "duration": 1,
+                  "tracks": {
+                    "opacity": {
+                      "keyframes": [
+                        {
+                          "at": 50,
+                          "value": 1
+                        },
+                        {
+                          "at": 20,
+                          "value": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-duplicate-keyframes",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "animations": [
+                {
+                  "duration": 1,
+                  "tracks": {
+                    "opacity": {
+                      "keyframes": [
+                        {
+                          "at": 50,
+                          "value": 1
+                        },
+                        {
+                          "at": 50,
+                          "value": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-inside-defs",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "defs",
+              "children": [
+                {
+                  "type": "element",
+                  "name": "circle",
+                  "attributes": {
+                    "id": "dot",
+                    "r": "10"
+                  },
+                  "animations": [
+                    {
+                      "duration": 1,
+                      "tracks": {
+                        "opacity": {
+                          "keyframes": [
+                            {
+                              "at": 0,
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-inside-clip-path",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "clipPath",
+              "attributes": {
+                "id": "clip"
+              },
+              "children": [
+                {
+                  "type": "element",
+                  "name": "g",
+                  "children": [
+                    {
+                      "type": "element",
+                      "name": "circle",
+                      "attributes": {
+                        "r": "10"
+                      },
+                      "animations": [
+                        {
+                          "duration": 1,
+                          "tracks": {
+                            "scaleX": {
+                              "keyframes": [
+                                {
+                                  "at": 0,
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-inside-mask",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "mask",
+              "attributes": {
+                "id": "fade"
+              },
+              "children": [
+                {
+                  "type": "element",
+                  "name": "circle",
+                  "attributes": {
+                    "r": "10",
+                    "fill": "#fff"
+                  },
+                  "animations": [
+                    {
+                      "duration": 1,
+                      "tracks": {
+                        "opacity": {
+                          "keyframes": [
+                            {
+                              "at": 0,
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-on-style-element",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "style",
+              "animations": [
+                {
+                  "duration": 1,
+                  "tracks": {
+                    "opacity": {
+                      "keyframes": [
+                        {
+                          "at": 0,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "nesting-at-the-depth-limit",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "children": [
+                {
+                  "type": "element",
+                  "name": "g",
+                  "children": [
+                    {
+                      "type": "element",
+                      "name": "g",
+                      "children": [
+                        {
+                          "type": "element",
+                          "name": "g",
+                          "children": [
+                            {
+                              "type": "element",
+                              "name": "g",
+                              "children": [
+                                {
+                                  "type": "element",
+                                  "name": "g",
+                                  "children": [
+                                    {
+                                      "type": "element",
+                                      "name": "g",
+                                      "children": [
+                                        {
+                                          "type": "element",
+                                          "name": "g",
+                                          "children": [
+                                            {
+                                              "type": "element",
+                                              "name": "g",
+                                              "children": [
+                                                {
+                                                  "type": "element",
+                                                  "name": "g",
+                                                  "children": [
+                                                    {
+                                                      "type": "element",
+                                                      "name": "g",
+                                                      "children": [
+                                                        {
+                                                          "type": "element",
+                                                          "name": "g",
+                                                          "children": [
+                                                            {
+                                                              "type": "element",
+                                                              "name": "g",
+                                                              "children": [
+                                                                {
+                                                                  "type": "element",
+                                                                  "name": "g",
+                                                                  "children": [
+                                                                    {
+                                                                      "type": "element",
+                                                                      "name": "g",
+                                                                      "children": [
+                                                                        {
+                                                                          "type": "element",
+                                                                          "name": "g",
+                                                                          "children": [
+                                                                            {
+                                                                              "type": "element",
+                                                                              "name": "g",
+                                                                              "children": [
+                                                                                {
+                                                                                  "type": "element",
+                                                                                  "name": "g",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "type": "element",
+                                                                                      "name": "g",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "type": "element",
+                                                                                          "name": "g",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "type": "element",
+                                                                                              "name": "g",
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "type": "element",
+                                                                                                  "name": "g",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "type": "element",
+                                                                                                      "name": "g",
+                                                                                                      "children": [
+                                                                                                        {
+                                                                                                          "type": "element",
+                                                                                                          "name": "g",
+                                                                                                          "children": [
+                                                                                                            {
+                                                                                                              "type": "element",
+                                                                                                              "name": "g",
+                                                                                                              "children": [
+                                                                                                                {
+                                                                                                                  "type": "element",
+                                                                                                                  "name": "g",
+                                                                                                                  "children": [
+                                                                                                                    {
+                                                                                                                      "type": "element",
+                                                                                                                      "name": "g",
+                                                                                                                      "children": [
+                                                                                                                        {
+                                                                                                                          "type": "element",
+                                                                                                                          "name": "g",
+                                                                                                                          "children": [
+                                                                                                                            {
+                                                                                                                              "type": "element",
+                                                                                                                              "name": "g",
+                                                                                                                              "children": [
+                                                                                                                                {
+                                                                                                                                  "type": "element",
+                                                                                                                                  "name": "g",
+                                                                                                                                  "children": [
+                                                                                                                                    {
+                                                                                                                                      "type": "element",
+                                                                                                                                      "name": "rect"
+                                                                                                                                    }
+                                                                                                                                  ]
+                                                                                                                                }
+                                                                                                                              ]
+                                                                                                                            }
+                                                                                                                          ]
+                                                                                                                        }
+                                                                                                                      ]
+                                                                                                                    }
+                                                                                                                  ]
+                                                                                                                }
+                                                                                                              ]
+                                                                                                            }
+                                                                                                          ]
+                                                                                                        }
+                                                                                                      ]
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "nesting-past-the-depth-limit",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "g",
+              "children": [
+                {
+                  "type": "element",
+                  "name": "g",
+                  "children": [
+                    {
+                      "type": "element",
+                      "name": "g",
+                      "children": [
+                        {
+                          "type": "element",
+                          "name": "g",
+                          "children": [
+                            {
+                              "type": "element",
+                              "name": "g",
+                              "children": [
+                                {
+                                  "type": "element",
+                                  "name": "g",
+                                  "children": [
+                                    {
+                                      "type": "element",
+                                      "name": "g",
+                                      "children": [
+                                        {
+                                          "type": "element",
+                                          "name": "g",
+                                          "children": [
+                                            {
+                                              "type": "element",
+                                              "name": "g",
+                                              "children": [
+                                                {
+                                                  "type": "element",
+                                                  "name": "g",
+                                                  "children": [
+                                                    {
+                                                      "type": "element",
+                                                      "name": "g",
+                                                      "children": [
+                                                        {
+                                                          "type": "element",
+                                                          "name": "g",
+                                                          "children": [
+                                                            {
+                                                              "type": "element",
+                                                              "name": "g",
+                                                              "children": [
+                                                                {
+                                                                  "type": "element",
+                                                                  "name": "g",
+                                                                  "children": [
+                                                                    {
+                                                                      "type": "element",
+                                                                      "name": "g",
+                                                                      "children": [
+                                                                        {
+                                                                          "type": "element",
+                                                                          "name": "g",
+                                                                          "children": [
+                                                                            {
+                                                                              "type": "element",
+                                                                              "name": "g",
+                                                                              "children": [
+                                                                                {
+                                                                                  "type": "element",
+                                                                                  "name": "g",
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "type": "element",
+                                                                                      "name": "g",
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "type": "element",
+                                                                                          "name": "g",
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "type": "element",
+                                                                                              "name": "g",
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "type": "element",
+                                                                                                  "name": "g",
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "type": "element",
+                                                                                                      "name": "g",
+                                                                                                      "children": [
+                                                                                                        {
+                                                                                                          "type": "element",
+                                                                                                          "name": "g",
+                                                                                                          "children": [
+                                                                                                            {
+                                                                                                              "type": "element",
+                                                                                                              "name": "g",
+                                                                                                              "children": [
+                                                                                                                {
+                                                                                                                  "type": "element",
+                                                                                                                  "name": "g",
+                                                                                                                  "children": [
+                                                                                                                    {
+                                                                                                                      "type": "element",
+                                                                                                                      "name": "g",
+                                                                                                                      "children": [
+                                                                                                                        {
+                                                                                                                          "type": "element",
+                                                                                                                          "name": "g",
+                                                                                                                          "children": [
+                                                                                                                            {
+                                                                                                                              "type": "element",
+                                                                                                                              "name": "g",
+                                                                                                                              "children": [
+                                                                                                                                {
+                                                                                                                                  "type": "element",
+                                                                                                                                  "name": "g",
+                                                                                                                                  "children": [
+                                                                                                                                    {
+                                                                                                                                      "type": "element",
+                                                                                                                                      "name": "rect",
+                                                                                                                                      "attributes": {}
+                                                                                                                                    }
+                                                                                                                                  ]
+                                                                                                                                }
+                                                                                                                              ]
+                                                                                                                            }
+                                                                                                                          ]
+                                                                                                                        }
+                                                                                                                      ]
+                                                                                                                    }
+                                                                                                                  ]
+                                                                                                                }
+                                                                                                              ]
+                                                                                                            }
+                                                                                                          ]
+                                                                                                        }
+                                                                                                      ]
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-unset",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "min-contrast",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": 1.4
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "min-contrast-just-above-one",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": 1.0001
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "min-contrast-integer",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": 2
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "min-contrast-highest",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": 21
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "min-contrast-two-references",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": 1.4,
+              "background": 3
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "min-contrast-unknown-color",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "nothing": 2
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "min-contrast-64-references",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "color0": 2,
+              "color1": 2,
+              "color2": 2,
+              "color3": 2,
+              "color4": 2,
+              "color5": 2,
+              "color6": 2,
+              "color7": 2,
+              "color8": 2,
+              "color9": 2,
+              "color10": 2,
+              "color11": 2,
+              "color12": 2,
+              "color13": 2,
+              "color14": 2,
+              "color15": 2,
+              "color16": 2,
+              "color17": 2,
+              "color18": 2,
+              "color19": 2,
+              "color20": 2,
+              "color21": 2,
+              "color22": 2,
+              "color23": 2,
+              "color24": 2,
+              "color25": 2,
+              "color26": 2,
+              "color27": 2,
+              "color28": 2,
+              "color29": 2,
+              "color30": 2,
+              "color31": 2,
+              "color32": 2,
+              "color33": 2,
+              "color34": 2,
+              "color35": 2,
+              "color36": 2,
+              "color37": 2,
+              "color38": 2,
+              "color39": 2,
+              "color40": 2,
+              "color41": 2,
+              "color42": 2,
+              "color43": 2,
+              "color44": 2,
+              "color45": 2,
+              "color46": 2,
+              "color47": 2,
+              "color48": 2,
+              "color49": 2,
+              "color50": 2,
+              "color51": 2,
+              "color52": 2,
+              "color53": 2,
+              "color54": 2,
+              "color55": 2,
+              "color56": 2,
+              "color57": 2,
+              "color58": 2,
+              "color59": 2,
+              "color60": 2,
+              "color61": 2,
+              "color62": 2,
+              "color63": 2
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "min-contrast-empty",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {}
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-one",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": 1
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-zero",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": 0
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-negative",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": -2
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-above-highest",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": 21.1
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-string-ratio",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": "1.4"
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-null-ratio",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin": null
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-null",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": null
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-array",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": [
+              "skin"
+            ]
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-number",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": 1.4
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-uppercase-name",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "Skin": 2
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-trailing-newline-name",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "skin\n": 2
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "min-contrast-65-references",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": []
+        },
+        "colors": {
+          "skin": {
+            "values": [
+              "#f4d7c3"
+            ]
+          },
+          "hair": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "color0": 2,
+              "color1": 2,
+              "color2": 2,
+              "color3": 2,
+              "color4": 2,
+              "color5": 2,
+              "color6": 2,
+              "color7": 2,
+              "color8": 2,
+              "color9": 2,
+              "color10": 2,
+              "color11": 2,
+              "color12": 2,
+              "color13": 2,
+              "color14": 2,
+              "color15": 2,
+              "color16": 2,
+              "color17": 2,
+              "color18": 2,
+              "color19": 2,
+              "color20": 2,
+              "color21": 2,
+              "color22": 2,
+              "color23": 2,
+              "color24": 2,
+              "color25": 2,
+              "color26": 2,
+              "color27": 2,
+              "color28": 2,
+              "color29": 2,
+              "color30": 2,
+              "color31": 2,
+              "color32": 2,
+              "color33": 2,
+              "color34": 2,
+              "color35": 2,
+              "color36": 2,
+              "color37": 2,
+              "color38": 2,
+              "color39": 2,
+              "color40": 2,
+              "color41": 2,
+              "color42": 2,
+              "color43": 2,
+              "color44": 2,
+              "color45": 2,
+              "color46": 2,
+              "color47": 2,
+              "color48": 2,
+              "color49": 2,
+              "color50": 2,
+              "color51": 2,
+              "color52": 2,
+              "color53": 2,
+              "color54": 2,
+              "color55": 2,
+              "color56": 2,
+              "color57": 2,
+              "color58": 2,
+              "color59": 2,
+              "color60": 2,
+              "color61": 2,
+              "color62": 2,
+              "color63": 2,
+              "color64": 2
+            }
+          }
+        }
+      },
+      "valid": false
+    }
+  ],
+  "options": [
+    {
+      "id": "empty",
+      "options": {},
+      "valid": true
+    },
+    {
+      "id": "seed-string",
+      "options": {
+        "seed": "x"
+      },
+      "valid": true
+    },
+    {
+      "id": "seed-number",
+      "options": {
+        "seed": 123
+      },
+      "valid": false
+    },
+    {
+      "id": "size-min",
+      "options": {
+        "size": 1
+      },
+      "valid": true
+    },
+    {
+      "id": "size-zero",
+      "options": {
+        "size": 0
+      },
+      "valid": false
+    },
+    {
+      "id": "size-negative",
+      "options": {
+        "size": -5
+      },
+      "valid": false
+    },
+    {
+      "id": "size-float",
+      "options": {
+        "size": 12.5
+      },
+      "valid": false
+    },
+    {
+      "id": "size-huge",
+      "options": {
+        "size": 2000000
+      },
+      "valid": false
+    },
+    {
+      "id": "flip-valid",
+      "options": {
+        "flip": "horizontal"
+      },
+      "valid": true
+    },
+    {
+      "id": "flip-invalid",
+      "options": {
+        "flip": "diagonal"
+      },
+      "valid": false
+    },
+    {
+      "id": "rotate-in-range",
+      "options": {
+        "rotate": 360
+      },
+      "valid": true
+    },
+    {
+      "id": "rotate-out-of-range",
+      "options": {
+        "rotate": 361
+      },
+      "valid": false
+    },
+    {
+      "id": "scale-negative",
+      "options": {
+        "scale": -1
+      },
+      "valid": false
+    },
+    {
+      "id": "title-number",
+      "options": {
+        "title": 123
+      },
+      "valid": false
+    },
+    {
+      "id": "id-randomization-string",
+      "options": {
+        "idRandomization": "yes"
+      },
+      "valid": false
+    },
+    {
+      "id": "background-color-string",
+      "options": {
+        "backgroundColor": "ff0000"
+      },
+      "valid": true
+    },
+    {
+      "id": "background-color-list",
+      "options": {
+        "backgroundColor": [
+          "ff0000"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "id": "background-color-invalid-hex",
+      "options": {
+        "backgroundColor": [
+          "zzz"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "unknown-option",
+      "options": {
+        "unknownOption": 1
+      },
+      "valid": false
+    },
+    {
+      "id": "tags-string",
+      "options": {
+        "tags": "tone:warm"
+      },
+      "valid": true
+    },
+    {
+      "id": "tags-array",
+      "options": {
+        "tags": [
+          "hairLength:long",
+          "!facialHair:beard"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "id": "tags-bare-exclude",
+      "options": {
+        "tags": [
+          "!facialHair"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "id": "tags-invalid-uppercase",
+      "options": {
+        "tags": [
+          "Bad:X"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "tags-invalid-three-segment",
+      "options": {
+        "tags": [
+          "a:b:c"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "tags-invalid-double-negation",
+      "options": {
+        "tags": [
+          "!!a"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "background-color-trailing-newline",
+      "options": {
+        "backgroundColor": [
+          "#ff0000\n"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "background-color-trailing-crlf",
+      "options": {
+        "backgroundColor": [
+          "#ff0000\r\n"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "background-color-trailing-space",
+      "options": {
+        "backgroundColor": [
+          "#ff0000 "
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "font-family-trailing-newline",
+      "options": {
+        "fontFamily": [
+          "Arial\n"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "tag-filter-trailing-newline",
+      "options": {
+        "tags": [
+          "tone:warm\n"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "option-name-trailing-newline",
+      "options": {
+        "backgroundColor\n": [
+          "#ff0000"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-bool",
+      "options": {
+        "animation": true
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-string",
+      "options": {
+        "animation": "yes"
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-list",
+      "options": {
+        "animation": [
+          "look",
+          "blink"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "named-animation-off",
+      "options": {
+        "blinkAnimation": false
+      },
+      "valid": true
+    },
+    {
+      "id": "named-animation-string",
+      "options": {
+        "blinkAnimation": "yes"
+      },
+      "valid": false
+    },
+    {
+      "id": "named-animation-uppercase",
+      "options": {
+        "BlinkAnimation": true
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-speed-valid",
+      "options": {
+        "animationSpeed": 2
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-speed-min",
+      "options": {
+        "animationSpeed": 0.1
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-speed-zero",
+      "options": {
+        "animationSpeed": 0
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-speed-too-large",
+      "options": {
+        "animationSpeed": 20
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-speed-range",
+      "options": {
+        "animationSpeed": [
+          0.5,
+          2
+        ]
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-speed-range-out-of-bounds",
+      "options": {
+        "animationSpeed": [
+          0,
+          2
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-speed-range-excess",
+      "options": {
+        "animationSpeed": [
+          0.5,
+          2,
+          4
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "named-animation-speed",
+      "options": {
+        "blinkAnimationSpeed": 2
+      },
+      "valid": true
+    },
+    {
+      "id": "named-animation-speed-range",
+      "options": {
+        "blinkAnimationSpeed": [
+          0.5,
+          2
+        ]
+      },
+      "valid": true
+    },
+    {
+      "id": "named-animation-speed-zero",
+      "options": {
+        "blinkAnimationSpeed": 0
+      },
+      "valid": false
+    },
+    {
+      "id": "named-animation-speed-range-excess",
+      "options": {
+        "blinkAnimationSpeed": [
+          0.5,
+          2,
+          4
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "named-animation-speed-uppercase",
+      "options": {
+        "BlinkAnimationSpeed": 2
+      },
+      "valid": false
+    },
+    {
+      "id": "named-animation-speed-string",
+      "options": {
+        "blinkAnimationSpeed": "fast"
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-delay-valid",
+      "options": {
+        "animationDelay": 2
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-delay-negative",
+      "options": {
+        "animationDelay": -3600
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-delay-too-large",
+      "options": {
+        "animationDelay": 3601
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-delay-range",
+      "options": {
+        "animationDelay": [
+          0,
+          3
+        ]
+      },
+      "valid": true
+    },
+    {
+      "id": "named-animation-delay",
+      "options": {
+        "blinkAnimationDelay": [
+          -1,
+          1
+        ]
+      },
+      "valid": true
+    },
+    {
+      "id": "named-animation-delay-range-excess",
+      "options": {
+        "blinkAnimationDelay": [
+          0,
+          1,
+          2
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "named-animation-delay-string",
+      "options": {
+        "blinkAnimationDelay": "later"
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-respect-reduced-motion-off",
+      "options": {
+        "animationRespectReducedMotion": false
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-respect-reduced-motion-on",
+      "options": {
+        "animationRespectReducedMotion": true
+      },
+      "valid": true
+    },
+    {
+      "id": "animation-respect-reduced-motion-string",
+      "options": {
+        "animationRespectReducedMotion": "false"
+      },
+      "valid": false
+    },
+    {
+      "id": "animation-motion-query-removed",
+      "options": {
+        "animationMotionQuery": false
+      },
+      "valid": false
+    }
+  ],
+  "circularColors": [
+    {
+      "id": "self-reference",
+      "style": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": {
+                  "type": "color",
+                  "name": "a"
+                }
+              }
+            }
+          ]
+        },
+        "colors": {
+          "a": {
+            "values": [
+              "#000000"
+            ],
+            "contrastTo": "a"
+          }
+        }
+      },
+      "options": {
+        "seed": "x"
+      },
+      "chain": [
+        "a",
+        "a"
+      ]
+    },
+    {
+      "id": "two-color-cycle",
+      "style": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": {
+                  "type": "color",
+                  "name": "a"
+                }
+              }
+            }
+          ]
+        },
+        "colors": {
+          "a": {
+            "values": [
+              "#000000"
+            ],
+            "contrastTo": "b"
+          },
+          "b": {
+            "values": [
+              "#ffffff"
+            ],
+            "contrastTo": "a"
+          }
+        }
+      },
+      "options": {
+        "seed": "x"
+      },
+      "chain": [
+        "a",
+        "b",
+        "a"
+      ]
+    },
+    {
+      "id": "three-color-cycle",
+      "style": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": {
+                  "type": "color",
+                  "name": "a"
+                }
+              }
+            }
+          ]
+        },
+        "colors": {
+          "a": {
+            "values": [
+              "#000000"
+            ],
+            "contrastTo": "b"
+          },
+          "b": {
+            "values": [
+              "#ffffff"
+            ],
+            "contrastTo": "c"
+          },
+          "c": {
+            "values": [
+              "#ff0000"
+            ],
+            "contrastTo": "a"
+          }
+        }
+      },
+      "options": {
+        "seed": "x"
+      },
+      "chain": [
+        "a",
+        "b",
+        "c",
+        "a"
+      ]
+    },
+    {
+      "id": "min-contrast-self-reference",
+      "style": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": {
+                  "type": "color",
+                  "name": "a"
+                }
+              }
+            }
+          ]
+        },
+        "colors": {
+          "a": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "a": 2
+            }
+          }
+        }
+      },
+      "options": {
+        "seed": "x"
+      },
+      "chain": [
+        "a",
+        "a"
+      ]
+    },
+    {
+      "id": "min-contrast-two-color-cycle",
+      "style": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": {
+                  "type": "color",
+                  "name": "a"
+                }
+              }
+            }
+          ]
+        },
+        "colors": {
+          "a": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "b": 2
+            }
+          },
+          "b": {
+            "values": [
+              "#ffffff"
+            ],
+            "minContrast": {
+              "a": 2
+            }
+          }
+        }
+      },
+      "options": {
+        "seed": "x"
+      },
+      "chain": [
+        "a",
+        "b",
+        "a"
+      ]
+    },
+    {
+      "id": "min-contrast-with-not-equal-to",
+      "style": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": {
+                  "type": "color",
+                  "name": "a"
+                }
+              }
+            }
+          ]
+        },
+        "colors": {
+          "a": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "b": 2
+            }
+          },
+          "b": {
+            "values": [
+              "#ffffff"
+            ],
+            "notEqualTo": [
+              "a"
+            ]
+          }
+        }
+      },
+      "options": {
+        "seed": "x"
+      },
+      "chain": [
+        "a",
+        "b",
+        "a"
+      ]
+    },
+    {
+      "id": "min-contrast-with-contrast-to",
+      "style": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": {
+                  "type": "color",
+                  "name": "a"
+                }
+              }
+            }
+          ]
+        },
+        "colors": {
+          "a": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "b": 2
+            }
+          },
+          "b": {
+            "values": [
+              "#ffffff"
+            ],
+            "contrastTo": "a"
+          }
+        }
+      },
+      "options": {
+        "seed": "x"
+      },
+      "chain": [
+        "a",
+        "b",
+        "a"
+      ]
+    },
+    {
+      "id": "min-contrast-two-cycles",
+      "style": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "fill": {
+                  "type": "color",
+                  "name": "a"
+                }
+              }
+            }
+          ]
+        },
+        "colors": {
+          "a": {
+            "values": [
+              "#000000"
+            ],
+            "minContrast": {
+              "c": 2,
+              "b": 2
+            }
+          },
+          "b": {
+            "values": [
+              "#ffffff"
+            ],
+            "notEqualTo": [
+              "a"
+            ]
+          },
+          "c": {
+            "values": [
+              "#ffffff"
+            ],
+            "notEqualTo": [
+              "a"
+            ]
+          }
+        }
+      },
+      "options": {
+        "seed": "x"
+      },
+      "chain": [
+        "a",
+        "b",
+        "a"
+      ]
+    }
+  ]
+}
